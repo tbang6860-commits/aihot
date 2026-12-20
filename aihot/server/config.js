@@ -1,5 +1,7 @@
 import 'dotenv/config';
 
+const xProvider = process.env.TWITTER_PROVIDER || 'twitterapi';
+
 export default {
   deepseek: {
     apiKey: process.env.DEEPSEEK_API_KEY || '',
@@ -11,8 +13,9 @@ export default {
     baseURL: process.env.FIRECRAWL_BASE_URL || 'https://api.firecrawl.dev',
   },
   twitter: {
-    apiKey: process.env.TWITTER_API_KEY || '',
-    baseURL: process.env.TWITTER_BASE_URL || 'https://api.twitterapi.io',
+    provider: xProvider,
+    apiKey: xProvider === 'blipbird' ? process.env.BLIPBIRD_API_KEY?.trim() : process.env.TWITTER_API_KEY,
+    baseURL: xProvider === 'blipbird' ? 'https://api.blipbird.com' : process.env.TWITTER_BASE_URL || 'https://api.twitterapi.io',
     minEngagement: parseInt(process.env.TWITTER_MIN_ENGAGEMENT, 10) || 100,
     searchCount: parseInt(process.env.TWITTER_SEARCH_COUNT, 10) || 15,
   },

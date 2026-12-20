@@ -247,6 +247,8 @@ aihot/
 
 ## 环境变量
 
+Node 后端的 TwitterAPI.io 已停服。如需启用 Blipbird，在 `aihot/server/.env` 设置 `TWITTER_PROVIDER=blipbird` 和独立的 `BLIPBIRD_API_KEY`，重启服务。启动和定时任务每轮读取一次趋势及最多五页搜索结果，按过滤前的结果计费。网页手动刷新不会触发 Blipbird 请求。移除选择变量可恢复原配置，其他来源不受影响。
+
 复制 `server/.env.example` 为 `server/.env`，填入：
 
 ```bash

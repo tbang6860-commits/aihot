@@ -90,18 +90,18 @@ function getFallbackData() {
 /**
  * 统一调度：并行抓取 4 个数据源
  */
-export async function fetchAll() {
+export async function fetchAll({ scheduled = false } = {}) {
   console.log('[Fetcher] Starting parallel fetch from all sources...');
 
   // 先获取 Twitter 趋势（用作独立数据 + 驱动搜索）
-  const trendsResult = await getTrends().catch(() => []);
+  const trendsResult = await getTrends(1, scheduled).catch(() => []);
   const trendTopics = trendsResult.map(t => t.title).filter(Boolean);
 
   const [weiboRaw, baiduRaw, directItems, twitterTweets] = await Promise.allSettled([
     scrape(weiboHot),
     scrape(baiduHot),
     fetchAllDirect(),
-    searchHotTweets(trendTopics),
+    searchHotTweets(trendTopics, undefined, scheduled),
   ]);
 
   const results = [];

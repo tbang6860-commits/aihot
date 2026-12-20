@@ -11,7 +11,7 @@ let isRunning = false;
 /**
  * 执行一轮完整的数据抓取 → 聚合 → AI 分析 → 存储
  */
-export async function runFetchCycle() {
+export async function runFetchCycle({ scheduled = false } = {}) {
   if (isRunning) {
     console.log('[Scheduler] Previous cycle still running, skipping...');
     return;
@@ -25,7 +25,7 @@ export async function runFetchCycle() {
 
   try {
     // 1. 并行抓取所有数据源
-    const rawItems = await fetchAll();
+    const rawItems = await fetchAll({ scheduled });
 
     // 按 source 统计
     const sourceCounts = {};
@@ -92,12 +92,12 @@ export function startScheduler() {
 
   // Cron 表达式：每 N 分钟执行
   cron.schedule(`*/${interval} * * * *`, () => {
-    runFetchCycle().catch(err => console.error('[Scheduler] Error:', err.message));
+    runFetchCycle({ scheduled: true }).catch(err => console.error('[Scheduler] Error:', err.message));
   });
 
   // 启动时立即执行一次
   console.log('[Scheduler] Running initial fetch...');
-  runFetchCycle().catch(err => console.error('[Scheduler] Initial fetch error:', err.message));
+  runFetchCycle({ scheduled: true }).catch(err => console.error('[Scheduler] Initial fetch error:', err.message));
 
   console.log(`[Scheduler] Started — every ${interval} minutes`);
 }
